@@ -21,6 +21,7 @@
  * MCP spec: https://modelcontextprotocol.io/specification
  */
 
+import { safeFetch } from '@/lib/net/safe-fetch';
 import type { Artifact, StackElement } from '@/schemas/proof-receipt-v0.1';
 import type { AnalyzeResponse, ExtractorInput } from '@/lib/paste/analyzer';
 
@@ -71,7 +72,7 @@ function timeoutSignal(ms: number): AbortSignal {
 async function probeManifest(url: URL): Promise<McpManifest | null> {
   try {
     const well = new URL('/.well-known/mcp', url);
-    const res = await fetch(well.href, {
+    const res = await safeFetch(well.href, {
       headers: { 'user-agent': USER_AGENT, accept: 'application/json' },
       signal: timeoutSignal(HANDSHAKE_TIMEOUT_MS),
     });
@@ -97,7 +98,7 @@ async function jsonRpcCall<T>(
     ...(params !== undefined ? { params } : {}),
   });
   try {
-    const res = await fetch(url.href, {
+    const res = await safeFetch(url.href, {
       method: 'POST',
       headers: {
         'user-agent': USER_AGENT,

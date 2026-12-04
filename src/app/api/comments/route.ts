@@ -5,12 +5,16 @@ import { getEntityModes } from '@/lib/user'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
+// Public comment fields. author_email is stored for notifications only and is
+// never returned to callers.
+const PUBLIC_COMMENT_COLUMNS = 'id, post_id, author_name, author_role, author_username, content, created_at, likes_count'
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const post_id = searchParams.get('post_id')
   if (!post_id) return NextResponse.json({ error: 'post_id required' }, { status: 400 })
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
-  const { data, error } = await admin.from('post_comments').select('*').eq('post_id', post_id).order('created_at', { ascending: true })
+  const { data, error } = await admin.from('post_comments').select(PUBLIC_COMMENT_COLUMNS).eq('post_id', post_id).order('created_at', { ascending: true })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ comments: data })
 }
@@ -21,7 +25,7 @@ export async function POST(req: Request) {
   const { post_id, content } = await req.json()
   if (!post_id || !content?.trim()) return NextResponse.json({ error: 'post_id and content required' }, { status: 400 })
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
-  let authorName = user.user_metadata?.full_name || user.email || 'Anonymous'
+  let authorName = user.user_metadata?.full_name || 'ShipStacked member'
   if (profile?.full_name) authorName = profile.full_name
   // Derive author_role from modes (replaces the previous metaRole + profile.role conflation).
   // 'employer' label kept for compatibility with stored historical rows; Batch 3 terminology
@@ -30,7 +34,7 @@ export async function POST(req: Request) {
     modes.admin ? 'admin'
     : modes.hirer && !modes.builder ? 'employer'
     : 'builder'
-  const { data: comment, error } = await admin.from('post_comments').insert({ post_id, author_email: user.email, author_name: authorName, author_username: profile?.username || null, author_role: authorRole, content: content.trim() }).select().single()
+  const { data: comment, error } = await admin.from('post_comments').insert({ post_id, author_email: user.email, author_name: authorName, author_username: profile?.username || null, author_role: authorRole, content: content.trim() }).select(PUBLIC_COMMENT_COLUMNS).single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   try {
     const { data: post } = await admin.from('posts').select('title, profiles(email, full_name)').eq('id', post_id).maybeSingle()

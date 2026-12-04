@@ -1,4 +1,5 @@
 import { rateLimit } from '@/lib/rateLimit'
+import { hasActiveSubscription, JOB_POST_PRODUCTS } from '@/lib/membership'
 import { authenticateApiKey, apiError, apiOk, requireScope } from '@/lib/apiAuth'
 import { createClient } from '@supabase/supabase-js'
 import { postJobToX } from '@/lib/xPost'
@@ -21,6 +22,11 @@ export async function POST(req: Request) {
 
   const email = auth.auth.email
   if (!email) return apiError(400, 'API key has no associated email')
+
+  // Same paywall as /api/jobs/post-as-team: job_post or full_access.
+  if (!(await hasActiveSubscription(email, JOB_POST_PRODUCTS))) {
+    return apiError(402, 'An active job-posting subscription is required.')
+  }
 
   let body: any
   try { body = await req.json() } catch { return apiError(400, 'Invalid JSON body') }

@@ -158,6 +158,8 @@ export async function POST(req: Request) {
     if (!isAdmin && !isOwner) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
+    // ?force=1 skips the hourly cap, retry cap and dedupe: admin only.
+    if (!isAdmin) force = false
 
     resolvedProfile = { id: profile.id, user_id: profile.user_id, username: profile.username }
     // Admin re-enrich of another user's profile: resolve the entity for the

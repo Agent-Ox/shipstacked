@@ -7,6 +7,7 @@
  * Reference: docs/v2/SHIPSTACKED_V2_BUILD_SPEC.md §4.
  */
 
+import { safeFetch } from '@/lib/net/safe-fetch';
 import type { EventType } from '@/schemas/proof-receipt-v0.1';
 import {
   type ClassifierSource,
@@ -176,13 +177,11 @@ async function fetchWithTimeout(
   init: RequestInit,
   timeoutMs: number
 ): Promise<Response> {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...init, signal: ctl.signal });
-  } finally {
-    clearTimeout(t);
-  }
+  // Every hop of a user-supplied URL goes through the SSRF guard: https only,
+  // public addresses only (pinned), body capped. fetchUrlBounded passes
+  // redirect:'manual' and calls back in here for each hop, so each target is
+  // re-checked.
+  return await safeFetch(url, init, { timeoutMs });
 }
 
 /**

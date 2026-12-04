@@ -117,6 +117,15 @@ export async function POST(req: Request) {
     )
   }
 
+  // A draft is usable only by the user it was created for. Same response as a
+  // missing draft, so draft ids cannot be probed.
+  if (redisDraft.user_id !== user.id) {
+    return NextResponse.json(
+      { success: false, error: 'draft_expired', message: 'Draft has expired or already been published. Start again from /paste.' },
+      { status: 400 },
+    )
+  }
+
   const parsed = PasteDraftSchema.safeParse(inlineDraft)
   if (!parsed.success) {
     return NextResponse.json(
@@ -157,11 +166,40 @@ export async function POST(req: Request) {
     subjectEntity = ent as EntityRow
   }
 
+  // ── Server-authoritative fields ───────────────────────────────────────
+  // What the server fetched and classified decides the verification level and
+  // the inferred Atlas roles; the client only edits the human-written fields
+  // and picks roles. Claimed roles are recomputed against the server's
+  // inference, so a role cannot be passed off as classifier-inferred.
+  const inferred = redisDraft.atlas.inferred
+  const confirmed = parsed.data.atlas_roles_confirmed
+  const draft = {
+    ...parsed.data,
+    url: redisDraft.url,
+    source: redisDraft.classify.source,
+    event_type: redisDraft.classify.event_type_candidate,
+    artifacts: redisDraft.analyze.artifacts,
+    capabilities: redisDraft.analyze.capabilities,
+    atlas_roles_inferred: inferred,
+    atlas_roles_claimed: confirmed.filter((id) => !inferred.includes(id)),
+    atlas_confidence: redisDraft.atlas.confidence,
+    classifier_version: redisDraft.atlas.classifier_version,
+    classifier_reasoning: redisDraft.atlas.reasoning,
+    classifier_reachable: redisDraft.classify.reachable,
+  }
+  const reparsed = PasteDraftSchema.safeParse(draft)
+  if (!reparsed.success) {
+    return NextResponse.json(
+      { success: false, error: 'invalid_draft', message: 'Draft failed validation.' },
+      { status: 400 },
+    )
+  }
+
   // ── Delegate ──────────────────────────────────────────────────────────
   const result = await publishProofReceipt({
     admin,
     user,
-    draft: parsed.data,
+    draft: reparsed.data,
     draftId,
     requestId: req.headers.get('x-vercel-id') ?? req.headers.get('x-request-id') ?? undefined,
     subjectEntity,

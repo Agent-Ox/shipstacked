@@ -1,4 +1,5 @@
 import { rateLimit } from '@/lib/rateLimit'
+import { hasActiveSubscription, MESSAGING_PRODUCTS } from '@/lib/membership'
 import { authenticateApiKey, apiError, apiOk, requireScope } from '@/lib/apiAuth'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
@@ -74,6 +75,12 @@ export async function POST(req: Request) {
 
   const email = auth.auth.email
   if (!email) return apiError(400, 'API key has no associated email')
+
+  // Same paywall as the signed-in path (/api/messages POST): a key never
+  // unlocks messaging on its own.
+  if (!(await hasActiveSubscription(email, MESSAGING_PRODUCTS))) {
+    return apiError(402, 'An active Full Access subscription is required to message builders.')
+  }
 
   let body: { to_username?: string; body?: string; job_id?: string | null }
   try { body = await req.json() } catch { return apiError(400, 'Invalid JSON body') }

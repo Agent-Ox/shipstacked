@@ -15,6 +15,7 @@
  * Reference: docs/v2/SHIPSTACKED_V2_BUILD_SPEC.md §5.2.
  */
 
+import { safeFetch } from '@/lib/net/safe-fetch';
 import type { Artifact, StackElement } from '@/schemas/proof-receipt-v0.1';
 import type {
   AnalyzeResponse,
@@ -55,7 +56,7 @@ async function fetchPageBody(url: URL): Promise<{ body: string; head: string } |
   const c = new AbortController();
   setTimeout(() => c.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(url.href, {
+    const res = await safeFetch(url.href, {
       headers: {
         'user-agent': USER_AGENT,
         accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',

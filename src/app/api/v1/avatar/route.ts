@@ -1,4 +1,5 @@
 import { rateLimit } from '@/lib/rateLimit'
+import { safeFetch } from '@/lib/net/safe-fetch'
 import { authenticateApiKey, apiError, apiOk } from '@/lib/apiAuth'
 import { createClient } from '@supabase/supabase-js'
 
@@ -45,16 +46,20 @@ export async function POST(req: Request) {
 
   } else if (body.image_url) {
     // Fetch image from URL
+    // SSRF guard: https, public addresses only, redirects re-checked, body
+    // capped just over the 5MB limit below. Errors are not echoed back.
     let fetchRes: Response
     try {
-      fetchRes = await fetch(body.image_url)
-      if (!fetchRes.ok) return apiError(400, `Could not fetch image from URL: ${fetchRes.status}`)
+      fetchRes = await safeFetch(String(body.image_url), {}, { timeoutMs: 10_000, maxBytes: 5 * 1024 * 1024 + 1 })
+      if (!fetchRes.ok) return apiError(400, 'Could not fetch image from URL')
     } catch {
       return apiError(400, 'Could not fetch image from URL')
     }
-    contentType = fetchRes.headers.get('content-type') || 'image/jpeg'
-    // Normalise content type
-    if (!contentType.startsWith('image/')) contentType = 'image/jpeg'
+    // Trust only an explicit image content type; never relabel other content.
+    contentType = (fetchRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+    if (!contentType.startsWith('image/')) {
+      return apiError(400, 'URL did not return an image. Use JPG, PNG, or WebP.')
+    }
     ext = contentType.split('/')[1].replace('jpeg', 'jpg')
     const arrayBuffer = await fetchRes.arrayBuffer()
     buffer = Buffer.from(arrayBuffer)

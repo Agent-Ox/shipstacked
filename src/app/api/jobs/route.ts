@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { hasActiveSubscription, JOB_POST_PRODUCTS } from '@/lib/membership'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { createClient } from '@supabase/supabase-js'
 import { postJobToX } from '@/lib/xPost'
@@ -7,6 +8,10 @@ export async function POST(req: Request) {
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+  // Same paywall as /api/jobs/post-as-team and the /post-job page gate.
+  if (!(await hasActiveSubscription(user.email, JOB_POST_PRODUCTS))) {
+    return NextResponse.json({ error: 'An active job-posting subscription is required.' }, { status: 402 })
+  }
 
   const body = await req.json()
   const {
