@@ -10,6 +10,7 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import GithubSlugger from 'github-slugger'
 import { createClient } from '@supabase/supabase-js'
 import { buildAtlasArticleJsonLd, buildAtlasDefinedTermSetJsonLd } from '@/lib/jsonld/atlas-article'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 const TITLE = 'The Atlas — AI implementation roles, mapped'
 const DESCRIPTION =
@@ -587,12 +588,12 @@ export default async function AtlasPage() {
       <style dangerouslySetInnerHTML={{ __html: RESPONSIVE_CSS }} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       {definedTermSetLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(definedTermSetLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(definedTermSetLd) }}
         />
       )}
       <a href="#atlas-content" className="atlas-skip-link">Skip to content</a>

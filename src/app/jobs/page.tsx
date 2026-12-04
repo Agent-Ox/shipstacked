@@ -4,6 +4,7 @@ import JobsClient from './JobsClient'
 import { buildItemListJsonLd } from '@/lib/jsonld/item-list'
 import { CANONICAL_HOST, jobPostingId } from '@/lib/jsonld/context'
 import { getEntityModes } from '@/lib/user'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 export const metadata: Metadata = {
   title: 'AI-Native Jobs',
@@ -83,7 +84,7 @@ export default async function JobsPage() {
   return (
     <>
       {jobsItemListLd && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jobsItemListLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jobsItemListLd) }} />
       )}
       <JobsClient
         jobs={jobsWithLogos}

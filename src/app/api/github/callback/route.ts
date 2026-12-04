@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { timingSafeEqual } from 'crypto'
+import { cookies } from 'next/headers'
+import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { GITHUB_STATE_COOKIE } from '@/lib/github/oauth-state'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://shipstacked.com'
 
@@ -132,12 +136,19 @@ export async function GET(req: Request) {
     return NextResponse.redirect(`${siteUrl}/dashboard?github=error`)
   }
 
-  let email: string
-  try {
-    email = Buffer.from(state, 'base64').toString('utf-8')
-    if (!email || !email.includes('@')) throw new Error('Invalid email decoded')
-  } catch (e) {
-    console.error('GitHub callback: state decode failed', e)
+  // The state must match the single-use cookie set by /api/github/connect, and
+  // the cookie must belong to the user who is signed in now. The profile is
+  // resolved from that session user, never from anything in the URL.
+  const cookieStore = await cookies()
+  const stored = cookieStore.get(GITHUB_STATE_COOKIE)?.value ?? ''
+  cookieStore.delete({ name: GITHUB_STATE_COOKIE, path: '/api/github' })
+  const [storedState, storedUserId] = stored.split('.')
+  const authClient = await createServerSupabaseClient()
+  const { data: { user } } = await authClient.auth.getUser()
+  const stateOk = !!storedState && storedState.length === state.length &&
+    timingSafeEqual(Buffer.from(storedState), Buffer.from(state))
+  if (!user || !stateOk || storedUserId !== user.id) {
+    console.error('GitHub callback: state or session mismatch')
     return NextResponse.redirect(`${siteUrl}/dashboard?github=error`)
   }
 
@@ -180,11 +191,11 @@ export async function GET(req: Request) {
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('id, avatar_url')
-    .eq('email', email)
+    .eq('user_id', user.id)
     .maybeSingle()
 
   if (profileError || !profile) {
-    console.error('GitHub callback: profile lookup failed', profileError, 'email:', email)
+    console.error('GitHub callback: profile lookup failed', profileError)
     return NextResponse.redirect(`${siteUrl}/dashboard?github=error`)
   }
 

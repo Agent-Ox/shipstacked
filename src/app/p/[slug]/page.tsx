@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm'
 import { getReceiptBundle, receiptCanonicalUrl, entityCanonicalUrl } from '@/lib/receipts/render'
 import { receiptJsonLd } from '@/lib/receipts/jsonld'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 // Dynamic SSR (auth check for private receipts forces it). Cache headers
 // applied via the Next response when the page renders publicly. ISR
@@ -135,7 +136,7 @@ export default async function ReceiptPage({
     <div style={{ minHeight: '100vh', background: '#fbfbfd', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', padding: '2rem 1.5rem 4rem' }}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <div style={{ maxWidth: 760, margin: '0 auto' }}>

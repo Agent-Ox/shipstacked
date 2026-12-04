@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react'
 
 export default function SuccessClient({ sessionId }: { sessionId: string | null }) {
-  const [magicLink, setMagicLink] = useState<string | null>(null)
-  const [email, setEmail] = useState<string | null>(null)
+  const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -22,9 +21,8 @@ export default function SuccessClient({ sessionId }: { sessionId: string | null 
           body: JSON.stringify({ session_id: sessionId })
         })
         const data = await res.json()
-        if (data.magicLink) {
-          setMagicLink(data.magicLink)
-          setEmail(data.email)
+        if (data.sent) {
+          setSent(true)
           setLoading(false)
         } else if (attempts < maxAttempts) {
           setTimeout(tryGetLink, 1500)
@@ -103,9 +101,6 @@ export default function SuccessClient({ sessionId }: { sessionId: string | null 
         <p style={{ color: '#6e6e73', fontSize: 15, marginBottom: '0.5rem', lineHeight: 1.6 }}>
           Your Full Access subscription is confirmed.
         </p>
-        {email && (
-          <p style={{ color: '#aeaeb2', fontSize: 13, marginBottom: '2rem' }}>{email}</p>
-        )}
 
         {loading ? (
           <div>
@@ -115,11 +110,13 @@ export default function SuccessClient({ sessionId }: { sessionId: string | null 
             <div style={{ width: 32, height: 32, border: '3px solid #e0e0e5', borderTop: '3px solid #0071e3', borderRadius: '50%', margin: '0 auto', animation: 'spin 0.8s linear infinite' }} />
             <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
           </div>
-        ) : magicLink ? (
+        ) : sent ? (
           <div>
-            <a href={magicLink} style={btnStyle}>Access your account →</a>
-            <p style={{ color: '#aeaeb2', fontSize: 12, marginTop: '1rem' }}>
-              One click to access your account and set your password.
+            <p style={{ color: '#1d1d1f', fontSize: 15, fontWeight: 600, marginBottom: '0.5rem' }}>
+              Check your email.
+            </p>
+            <p style={{ color: '#6e6e73', fontSize: 14, lineHeight: 1.6 }}>
+              We sent a sign-in link to the address you paid with. Open it to access your account and set your password.
             </p>
           </div>
         ) : (

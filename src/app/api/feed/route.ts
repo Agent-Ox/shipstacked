@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { createClient } from '@supabase/supabase-js'
 import { checkAutoVerify } from '@/lib/autoVerify'
+import { rateLimit } from '@/lib/rateLimit'
 
 // GET — fetch feed posts (public)
 export async function GET(req: Request) {
@@ -102,6 +103,7 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
 
   const { post_id, emoji } = await req.json()
   if (!post_id || !emoji) {
@@ -111,6 +113,14 @@ export async function PATCH(req: Request) {
   const ALLOWED_REACTIONS = ['🔥', '🚀', '🛠️', '👍']
   if (!ALLOWED_REACTIONS.includes(emoji)) {
     return NextResponse.json({ error: 'Invalid reaction' }, { status: 400 })
+  }
+
+  // reactions is a plain counter with no per-user table, so cap it here: one
+  // reaction per user per post per day, and 60 reactions per user per hour.
+  const perPost = await rateLimit(`react:${user.id}:${post_id}`, 86400, 1)
+  const perUser = await rateLimit(`react:${user.id}`, 3600, 60)
+  if (!perPost.success || !perUser.success) {
+    return NextResponse.json({ error: 'Already reacted' }, { status: 429 })
   }
 
   const adminSupabase = createClient(

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { buildWebsiteJsonLd } from '@/lib/jsonld/website'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 // Phase 8 §B — homepage v3 (three identities + Full Access add-on). Static marketing surface;
 // no client-side data fetches (the live Build Feed lives at /feed). Copy locked
@@ -10,7 +11,7 @@ export default function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteLd) }} />
       <style>{`
         *, *::before, *::after { box-sizing: border-box; }
         :root {

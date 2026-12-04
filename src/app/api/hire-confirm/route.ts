@@ -1,14 +1,23 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { createServerSupabaseClient } from '@/lib/supabase-server'
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const id = searchParams.get('id')
-  const role = searchParams.get('role')
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://shipstacked.com'
 
-  if (!id || !role) {
+  if (!id) {
     return NextResponse.redirect(siteUrl + '/hire-confirm?status=invalid')
+  }
+
+  // The confirming party is the signed-in user. The emailed link still carries
+  // ?role=, but it is ignored: the side is derived from the session email, so
+  // one party cannot confirm for the other.
+  const authClient = await createServerSupabaseClient()
+  const { data: { user } } = await authClient.auth.getUser()
+  if (!user?.email) {
+    return NextResponse.redirect(siteUrl + '/hire-confirm?status=signin')
   }
 
   const admin = createClient(
@@ -26,9 +35,14 @@ export async function GET(req: Request) {
     return NextResponse.redirect(siteUrl + '/hire-confirm?status=invalid')
   }
 
+  const me = user.email.toLowerCase()
   const update: any = {}
-  if (role === 'builder') update.builder_confirmed = true
-  if (role === 'employer') update.employer_confirmed = true
+  if ((confirmation.builder_email || '').toLowerCase() === me) update.builder_confirmed = true
+  if ((confirmation.employer_email || '').toLowerCase() === me) update.employer_confirmed = true
+  // One account may not be both sides of a hire.
+  if (Object.keys(update).length !== 1) {
+    return NextResponse.redirect(siteUrl + '/hire-confirm?status=invalid')
+  }
 
   const { data: updated } = await admin
     .from('hire_confirmations')

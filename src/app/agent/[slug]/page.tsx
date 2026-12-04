@@ -7,6 +7,7 @@ import { buildAgentOrgJsonLd } from '@/lib/jsonld/agent-org'
 import { informative } from '@/lib/badge'
 import { resolveAgentPrincipal } from '@/lib/entities'
 import { getAtlasRolesForSubject } from '@/lib/atlas/matching'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 export const dynamic = 'force-dynamic'
 
@@ -168,7 +169,7 @@ export default async function AgentProfilePage({ params }: { params: Promise<{ s
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <style>{`
         .a-card { background: #111118; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; transition: border-color 0.2s; }
         .a-card:hover { border-color: rgba(255,255,255,0.15); }

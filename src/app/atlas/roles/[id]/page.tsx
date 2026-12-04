@@ -13,6 +13,7 @@ import {
 } from '@/lib/atlas/roles'
 import { atlasRoleCanonicalUrl, atlasRoleJsonLd } from '@/lib/atlas/jsonld'
 import { getPractitionersAtRole } from '@/lib/atlas/matching'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 export const dynamic = 'force-dynamic'
 
@@ -106,7 +107,7 @@ export default async function AtlasRolePage({
     <div style={{ minHeight: '100vh', background: '#fbfbfd', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', padding: '2rem 1.5rem 4rem' }}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <div style={{ maxWidth: 720, margin: '0 auto' }}>

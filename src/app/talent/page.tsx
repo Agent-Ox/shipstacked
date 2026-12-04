@@ -11,6 +11,7 @@ import { CLUSTER_LABELS, CLUSTER_ORDER, SHIPPED_BUCKETS, bucketsForEvents } from
 import { findAtlasMatches } from '@/lib/atlas/matching'
 import { loadVocab, type CapabilityLayer } from '@/lib/capability/vocab'
 import { getSubjectsForCapability } from '@/lib/capability/practitioners'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 export const metadata: Metadata = {
   title: 'AI-Native Builder Directory | ShipStacked',
@@ -264,7 +265,7 @@ export default async function TalentPage({ searchParams }: { searchParams: Promi
   return (
     <div style={{ minHeight: '100vh', background: '#fbfbfd', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', overflowX: 'hidden' }}>
       {talentItemListLd && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(talentItemListLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(talentItemListLd) }} />
       )}
       <div style={{ maxWidth: 1000, margin: '0 auto', padding: '4rem 1.5rem 5rem' }}>
         <TalentClient

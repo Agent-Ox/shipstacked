@@ -10,6 +10,7 @@ import { informative } from '@/lib/badge'
 import { getAtlasRolesForSubject } from '@/lib/atlas/matching'
 import { extractHost, isSharedDocHost } from '@/lib/ranking/quality-score'
 import { createClient } from '@supabase/supabase-js'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 export async function generateMetadata(
   { params }: { params: Promise<{ username: string }> }
@@ -197,7 +198,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=DM+Mono:wght@400;500&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }

@@ -16,6 +16,11 @@ export default async function HireConfirmedPage({
       body: 'Your confirmation has been recorded. We\'ll update the hire count once the other party confirms too. Thank you.',
       color: '#0071e3',
     },
+    signin: {
+      title: 'Sign in to confirm.',
+      body: 'For your security, hire confirmations need you to be signed in. Sign in to ShipStacked, then open the link from your email again.',
+      color: '#0071e3',
+    },
     invalid: {
       title: 'This link is no longer valid.',
       body: 'It may have already been used or expired. If you think this is an error, email us at hello@shipstacked.com.',

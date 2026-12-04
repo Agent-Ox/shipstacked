@@ -7,6 +7,7 @@ import FeedPostCTA from './FeedPostCTA'
 import PostComments from './PostComments'
 import { getEntityModes } from '@/lib/user'
 import { buildArticleJsonLd } from '@/lib/jsonld/article'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 export const dynamic = 'force-dynamic'
 
@@ -114,7 +115,7 @@ export default async function FeedPostPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <div style={{ minHeight: '100vh', background: '#fbfbfd', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
         <div style={{ maxWidth: 680, margin: '0 auto', padding: '4rem 1.5rem 5rem' }}>

@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import JobDetailClient from './JobDetailClient'
 import { buildJobPostingJsonLd } from '@/lib/jsonld/job-posting'
 import { getEntityModes } from '@/lib/user'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
@@ -105,7 +106,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jobLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jobLd) }} />
     <JobDetailClient
       job={job}
       modes={modes}

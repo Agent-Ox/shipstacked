@@ -7,6 +7,7 @@ import { getSubjectsForCapability, type CapabilityBuilder, type CapabilityOrg } 
 import { buildItemListJsonLd } from '@/lib/jsonld/item-list'
 import { CANONICAL_HOST, personId, teamOrgId, agentOrgId } from '@/lib/jsonld/context'
 import { ATLAS_VERSION_DEFAULT } from '@/lib/atlas/roles'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 // Stage C: per-capability answer pages. Statically generated for every vocab
 // slug (generateStaticParams) + revalidated hourly (ISR) — mirrors the atlas
@@ -104,7 +105,7 @@ export default async function CapabilityTalentPage({ params }: { params: Promise
   return (
     <div style={{ minHeight: '100vh', background: '#fbfbfd', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', padding: '2rem 1.5rem 4rem' }}>
       {itemListLd && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListLd) }} />
       )}
 
       <div style={{ maxWidth: 760, margin: '0 auto' }}>

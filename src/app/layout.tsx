@@ -4,6 +4,7 @@ import NavBar from '@/app/components/NavBar'
 import FooterBar from '@/app/components/FooterBar'
 import { buildOrganizationJsonLd } from '@/lib/jsonld/organization'
 import { PostHogProvider } from '@/components/PostHogProvider'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 export const viewport = {
   width: 'device-width',
@@ -58,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgLd) }} />
         <PostHogProvider>
           <NavBar />
           <div style={{ paddingTop: 52 }}>{children}</div>

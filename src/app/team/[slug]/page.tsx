@@ -8,6 +8,7 @@ import { buildHirerOrgJsonLd } from '@/lib/jsonld/hirer-org'
 import { getAtlasRolesForSubject } from '@/lib/atlas/matching'
 import { getTeamMembers } from '@/lib/team/members'
 import ContactTeamButton from './ContactTeamButton'
+import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
 export const dynamic = 'force-dynamic'
 
@@ -220,8 +221,8 @@ export default async function TeamProfilePage({ params }: { params: Promise<{ sl
 
   return (
     <>
-      {serviceLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceLd) }} />}
-      {hiringLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(hiringLd) }} />}
+      {serviceLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceLd) }} />}
+      {hiringLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(hiringLd) }} />}
       <style>{`
         .t-card { background: #111118; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; transition: border-color 0.2s; }
         .t-card:hover { border-color: rgba(255,255,255,0.15); }
