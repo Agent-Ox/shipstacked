@@ -10,16 +10,15 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.82.0",
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@stripe/stripe-js": "^9.0.0",
     "@supabase/ssr": "^0.10.0",
     "@supabase/supabase-js": "^2.100.1",
     "@upstash/redis": "^1.37.0",
-    "@vercel/og": "^0.11.1",
     "d3-geo": "^3.1.1",
     "dotenv": "^17.4.0",
     "github-slugger": "^2.0.0",
-    "next": "16.2.1",
+    "next": "16.5.0",
     "posthog-js": "^1.376.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -31,7 +30,7 @@
     "stripe": "^21.0.1",
     "topojson-client": "^3.1.0",
     "twitter-api-v2": "^1.29.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -41,7 +40,7 @@
     "@types/react-dom": "^19",
     "@types/topojson-client": "^3.1.5",
     "eslint": "^9",
-    "eslint-config-next": "16.2.1",
+    "eslint-config-next": "16.5.0",
     "tailwindcss": "^4",
     "tsx": "^4.22.3",
     "typescript": "^5"

@@ -36,7 +36,7 @@ const ArtifactSchema = z.object({
   title: z.string().max(160).optional(),
   description: z.string().max(500).optional(),
   fetched_at: z.string().datetime().optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 })
 
 const StackElementSchema = z.object({

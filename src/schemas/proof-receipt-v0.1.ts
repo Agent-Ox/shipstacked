@@ -134,7 +134,7 @@ export const Artifact = z.object({
   title: z.string().max(160).optional(),
   description: z.string().max(500).optional(),
   fetched_at: z.string().datetime().optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 export type Artifact = z.infer<typeof Artifact>;
 
@@ -238,7 +238,7 @@ export const VerificationEvent = z.object({
   level: VerificationLevel,
   achieved_at: z.string().datetime(),
   method: z.string().max(80),            // "url_fetch", "github_api", "client_signature", "did_web"
-  evidence: z.record(z.unknown()).optional(),
+  evidence: z.record(z.string(), z.unknown()).optional(),
 });
 export type VerificationEvent = z.infer<typeof VerificationEvent>;
 
@@ -311,7 +311,7 @@ export const ProofReceipt = z.object({
 
   // ── Provenance ─────────────────────────────────────────────────────────
   ingestion_source: IngestionSource,
-  ingestion_metadata: z.record(z.unknown()),
+  ingestion_metadata: z.record(z.string(), z.unknown()),
 });
 
 export type ProofReceipt = z.infer<typeof ProofReceipt>;
