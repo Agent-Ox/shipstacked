@@ -16,10 +16,17 @@ export const metadata: Metadata = {
   verification: {
     google: 'gHqKduL9mCKWg27jtuLbCvjy-nn-utiIIEn1hlUFZzQ',
   },
+  // Google's result favicon is fetched from /favicon.ico or a raster icon
+  // (multiple of 48px); SVG-only icons are not reliably picked up. iOS ignores
+  // SVG apple-touch icons, so it gets a PNG.
   icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
-    apple: '/icon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/icon-512.png', type: 'image/png', sizes: '512x512' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: { url: '/apple-icon.png', sizes: '180x180' },
   },
   title: {
     default: 'ShipStacked — The proof-of-work platform for AI-native builders',
