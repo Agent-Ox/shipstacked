@@ -132,7 +132,7 @@ export default function NavBar() {
       // public-read policy; team_admins self-read added in §F.B2.7 — both render.
       const [{ data: sub }, { data: profile }, { data: teamAdmin }, { data: agentEntity }] = await Promise.all([
         supabase.from('subscriptions').select('id').eq('email', email).eq('status', 'active').eq('product', 'full_access').or(`expires_at.is.null,expires_at.gt.${now}`).maybeSingle(),
-        supabase.from('profiles').select('id, username').eq('email', email).maybeSingle(),
+        supabase.from('profiles').select('id, username').eq('user_id', user.id).maybeSingle(),
         supabase.from('team_admins').select('team:entities!team_admins_team_entity_id_fkey(slug)').eq('user_id', user.id).limit(1).maybeSingle(),
         supabase.from('entities').select('slug').eq('kind', 'agent').eq('owner_user_id', user.id).limit(1).maybeSingle(),
       ])

@@ -21,7 +21,7 @@ async function deriveModesClientSide(supabase: ReturnType<typeof createClient>, 
     supabase
       .from('profiles')
       .select('id')
-      .eq('email', user.email)
+      .eq('user_id', user.id)
       .maybeSingle(),
   ])
 

@@ -9,10 +9,12 @@ export default async function EditProfilePage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
+  // Own profile, read server-side (profiles.email is not readable with the
+  // signed-in user's key).
+  const { data: profile } = await createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
     .from('profiles')
     .select('*')
-    .eq('email', user.email)
+    .eq('user_id', user.id)
     .single()
 
   if (!profile) redirect('/join')

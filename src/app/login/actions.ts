@@ -45,7 +45,7 @@ export async function login(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  await supabase.from('profiles').update({ last_seen_at: new Date().toISOString() }).eq('email', user.email!)
+  await supabase.from('profiles').update({ last_seen_at: new Date().toISOString() }).eq('user_id', user.id)
 
   // /paste round-trip: if the user came in with a return_to=/paste hint
   // (set by /paste when sending an unauthed visitor here), honor it ahead

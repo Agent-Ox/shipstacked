@@ -66,7 +66,7 @@ function MessagesInner() {
       const now = new Date().toISOString()
       const [{ data: sub }, { data: profile }] = await Promise.all([
         supabase.from('subscriptions').select('id').eq('email', email).eq('status', 'active').eq('product', 'full_access').or(`expires_at.is.null,expires_at.gt.${now}`).maybeSingle(),
-        supabase.from('profiles').select('id').eq('email', email).maybeSingle(),
+        supabase.from('profiles').select('id').eq('user_id', session.user.id).maybeSingle(),
       ])
       const builder = !!profile
       const hirer = !!sub

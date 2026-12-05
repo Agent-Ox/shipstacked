@@ -12,11 +12,16 @@ import { extractHost, isSharedDocHost } from '@/lib/ranking/quality-score'
 import { createClient } from '@supabase/supabase-js'
 import { serializeJsonLd } from '@/lib/jsonld/serialize'
 
+// profiles.email is not readable with the public key, so the full published
+// row is read server-side with the service role. Only chosen fields reach the
+// browser.
+const profileReader = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+
 export async function generateMetadata(
   { params }: { params: Promise<{ username: string }> }
 ): Promise<Metadata> {
   const { username } = await params
-  const profile = await getPublishedProfile(supabase, username)
+  const profile = await getPublishedProfile(profileReader(), username)
 
   if (!profile) return { title: 'Profile not found' }
 
@@ -35,7 +40,7 @@ export async function generateMetadata(
 export default async function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params
 
-  const profile = await getPublishedProfile(supabase, username)
+  const profile = await getPublishedProfile(profileReader(), username)
 
   if (!profile) notFound()
 

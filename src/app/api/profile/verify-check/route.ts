@@ -11,7 +11,7 @@ export async function POST() {
   const { data: profile } = await supabase
     .from('profiles')
     .select('id, verified')
-    .eq('email', user.email)
+    .eq('user_id', user.id)
     .maybeSingle()
 
   if (!profile) return NextResponse.json({ error: 'No profile' }, { status: 400 })

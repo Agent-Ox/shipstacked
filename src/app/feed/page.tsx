@@ -35,7 +35,7 @@ export default async function FeedPage() {
     const { data: profile } = await supabase
       .from('profiles')
       .select('id')
-      .eq('email', user.email)
+      .eq('user_id', user.id)
       .maybeSingle()
     currentUserProfileId = profile?.id
   }

@@ -79,7 +79,7 @@ export default function SetPasswordPage() {
     const now = new Date().toISOString()
     const [{ data: sub }, { data: profile }] = await Promise.all([
       supabase.from('subscriptions').select('id').eq('email', user.email).eq('status', 'active').eq('product', 'full_access').or(`expires_at.is.null,expires_at.gt.${now}`).maybeSingle(),
-      supabase.from('profiles').select('id').eq('email', user.email).maybeSingle(),
+      supabase.from('profiles').select('id').eq('user_id', user.id).maybeSingle(),
     ])
     return { builder: !!profile, hirer: !!sub, member: !!sub, admin: metaRole === 'admin', team_admin: false, agent_owner: false }
   }

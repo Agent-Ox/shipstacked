@@ -13,6 +13,11 @@ export default async function AdminPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user || user.email !== ADMIN_EMAIL) redirect('/')
 
+  // Admin-only page: every table read below goes through the service role.
+  // The signed-in key no longer sees other users' emails, subscriptions or
+  // conversations, so reading with it would undercount.
+  const svc = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+
   const now = new Date()
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString()
@@ -29,14 +34,14 @@ export default async function AdminPage() {
     { data: applications },
     { data: hirerProfiles },
   ] = await Promise.all([
-    supabase.from('profiles').select('*').order('created_at', { ascending: false }),
-    supabase.from('subscriptions').select('*').order('created_at', { ascending: false }),
-    supabase.from('jobs').select('*').order('created_at', { ascending: false }),
-    supabase.from('posts').select('id, created_at, profile_id, reactions').order('created_at', { ascending: false }),
-    supabase.from('conversations').select('id, created_at, last_message_at, employer_email, builder_profile_id').order('created_at', { ascending: false }),
-    supabase.from('post_comments').select('id, created_at').order('created_at', { ascending: false }),
-    supabase.from('hire_confirmations').select('*').order('created_at', { ascending: false }),
-    supabase.from('applications').select('*, jobs(role_title, company_name)').order('created_at', { ascending: false }).limit(20),
+    svc.from('profiles').select('*').order('created_at', { ascending: false }),
+    svc.from('subscriptions').select('*').order('created_at', { ascending: false }),
+    svc.from('jobs').select('*').order('created_at', { ascending: false }),
+    svc.from('posts').select('id, created_at, profile_id, reactions').order('created_at', { ascending: false }),
+    svc.from('conversations').select('id, created_at, last_message_at, employer_email, builder_profile_id').order('created_at', { ascending: false }),
+    svc.from('post_comments').select('id, created_at').order('created_at', { ascending: false }),
+    svc.from('hire_confirmations').select('*').order('created_at', { ascending: false }),
+    svc.from('applications').select('*, jobs(role_title, company_name)').order('created_at', { ascending: false }).limit(20),
     // Stage 5d: hiring orgs (entities + team_profiles) replace employer_profiles.
     // team_profiles has no cookie-client read RLS, so use the service role.
     createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)

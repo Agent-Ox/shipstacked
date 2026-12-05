@@ -16,10 +16,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
     }
 
-    const { data: profile } = await supabase
+    // Own profile, read server-side (profiles.email is not readable with the
+    // signed-in user's key).
+    const { data: profile } = await createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
       .from('profiles')
       .select('id, full_name, email, username, bio, role, location')
-      .eq('email', user.email)
+      .eq('user_id', user.id)
       .maybeSingle()
 
     if (!profile) {

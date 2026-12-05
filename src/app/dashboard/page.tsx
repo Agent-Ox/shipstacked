@@ -18,11 +18,13 @@ import { extractHost, isSharedDocHost } from '@/lib/ranking/quality-score'
 // Loads the exact data BuilderDashboardClient expects (unchanged from the
 // original dashboard data-load). Returned as props so both the builder-only
 // path and the multi-pillar path render an identical builder experience.
-async function loadBuilderProps(supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>, email: string) {
-  const { data: profile } = await supabase
+async function loadBuilderProps(supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>, email: string, userId: string) {
+  // Own profile, read server-side (profiles.email is not readable with the
+  // signed-in user's key).
+  const { data: profile } = await createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
     .from('profiles')
     .select('*, projects(*), skills(*)')
-    .eq('email', email)
+    .eq('user_id', userId)
     .maybeSingle()
 
   if (!profile) return null
@@ -149,14 +151,14 @@ export default async function DashboardPage() {
 
   // Single-pillar builder → unchanged BuilderDashboardClient, no shell chrome.
   if (modes.builder && !modes.team_admin && !modes.agent_owner) {
-    const props = await loadBuilderProps(supabase, user.email!)
+    const props = await loadBuilderProps(supabase, user.email!, user.id)
     if (!props) redirect('/join')
     return <BuilderDashboardClient {...props} />
   }
 
   // Multi-pillar OR non-builder → pillar-aware shell. If the user is also a
   // builder, render the full builder dashboard as the leading block.
-  const builderProps = modes.builder ? await loadBuilderProps(supabase, user.email!) : null
+  const builderProps = modes.builder ? await loadBuilderProps(supabase, user.email!, user.id) : null
   const builderNode = builderProps ? <BuilderDashboardClient {...builderProps} /> : null
 
   return <DashboardShell modes={modes} refs={refs} email={user.email!} builderNode={builderNode} />

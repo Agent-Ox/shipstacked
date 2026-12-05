@@ -72,7 +72,7 @@ export default async function FeedPostPage({ params }: { params: Promise<{ id: s
   // /api/apply status-filter hardening.
   const { data: post } = await supabase
     .from('posts')
-    .select('*, profiles!inner(id, email, username, full_name, avatar_url, verified, published, github_connected, role, location)')
+    .select('*, profiles!inner(id, user_id, username, full_name, avatar_url, verified, published, github_connected, role, location)')
     .eq('id', id)
     .eq('profiles.published', true)
     .maybeSingle()
@@ -82,7 +82,7 @@ export default async function FeedPostPage({ params }: { params: Promise<{ id: s
   const { modes, user: resolvedUser } = await getEntityModes()
   const profile = post.profiles as any
   const initials = profile?.full_name?.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() || '?'
-  const isOwnPost = !!resolvedUser?.email && resolvedUser?.email === profile?.email
+  const isOwnPost = !!resolvedUser?.id && resolvedUser.id === profile?.user_id
 
   const xShareText = [
     `Just shipped: ${post.title}`,

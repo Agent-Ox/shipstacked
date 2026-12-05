@@ -14,7 +14,7 @@ export async function POST() {
   const { data: profile } = await supabase
     .from('profiles')
     .select('id, github_username')
-    .eq('email', user.email)
+    .eq('user_id', user.id)
     .maybeSingle()
 
   if (!profile?.github_username) {

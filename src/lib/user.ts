@@ -84,10 +84,12 @@ export async function getUserState(): Promise<UserState> {
         // is still 'active', access expires at the paid-through period end.
         .or(`current_period_end.is.null,current_period_end.gt.${now}`)
         .maybeSingle(),
-      supabase
+      // Own profile, read server-side (profiles.email is not readable with
+      // the signed-in user's key).
+      createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
         .from('profiles')
         .select('*')
-        .eq('email', user.email)
+        .eq('user_id', user.id)
         .maybeSingle(),
       // team_admins self-read RLS (§F.B2.7) permits the user's own rows; the FK
       // hint is required for the entities embed (matches NavBar).

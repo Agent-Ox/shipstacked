@@ -130,7 +130,7 @@ export default function JoinPage() {
       if (!user) { setChecking(false); return }
       setIsLoggedIn(true)
       setEmail(user.email || '')
-      supabase.from('profiles').select('username').eq('email', user.email).maybeSingle().then(({ data }) => {
+      supabase.from('profiles').select('username').eq('user_id', user.id).maybeSingle().then(({ data }) => {
         if (data?.username) { window.location.href = '/dashboard' }
         else {
           // Deep-link: ?card=builder lands a logged-in, profile-less user straight

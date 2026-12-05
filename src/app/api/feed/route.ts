@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   const { data: profile } = await supabase
     .from('profiles')
     .select('id')
-    .eq('email', user.email)
+    .eq('user_id', user.id)
     .maybeSingle()
 
   if (!profile) {
@@ -166,7 +166,7 @@ export async function DELETE(req: Request) {
   const { data: profile } = await supabase
     .from('profiles')
     .select('id')
-    .eq('email', user.email)
+    .eq('user_id', user.id)
     .maybeSingle()
 
   if (!profile) return NextResponse.json({ error: 'No profile' }, { status: 400 })
